@@ -1,0 +1,28 @@
+{
+   "action": {
+      "default_icon": {
+         "128": "icons/icon128.png",
+         "16": "icons/icon16.png",
+         "48": "icons/icon48.png"
+      },
+      "default_popup": "popup.html"
+   },
+   "background": {
+      "service_worker": "background.js"
+   },
+   "content_security_policy": {
+      "extension_pages": "script-src 'self'; object-src 'self'"
+   },
+   "description": "Dhikr reminders with Arabic audio, prayer times & azan, Azkar, Surah Al-Mulk, plus Jumu'ah & Ramadan reminders.",
+   "host_permissions": [ "https://api.aladhan.com/*", "https://get.geojs.io/*", "https://freeipapi.com/*", "https://ipapi.co/*", "https://ipwho.is/*", "https://www.e-solat.gov.my/*" ],
+   "icons": {
+      "128": "icons/icon128.png",
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0cGx3CyCG7T0xndeHvLXeFCaHfo19+2O6Lg0W5WpQrrU1GNzEFt4kvaK9EvmI55Xw7UE0VcTDkBrmTyFkYmlLUaJ9W+2Ou++WTtq5enbIeZrW06+FGY0XfnaOOv8k1DEK/angTVvjJfRGVfQjkVo89Jg4yn2KwRkjIykB9MRO/re0eV5qnJNsf6q1duyyQE8EOtRIAbuqFmC5tm6CK5hHePoetGHgV1fxLP5810Lt6si7NJ8sgnNAfY6OkFWIKqlKkiJGSv4DKaMWucf9ZUFeDwljAieEFgUhlsFAGLyJB1i+qZxjdLY4Pbptdak4RNug4gZ23heLK7NSy/VEdwIOwIDAQAB",
+   "manifest_version": 3,
+   "name": "Islamic Tasbeeh Reminder",
+   "permissions": [ "storage", "unlimitedStorage", "notifications", "alarms", "offscreen", "geolocation" ],
+   "version": "1.6.0"
+}

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Islamic Tasbeeh Reminder</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="dark">
+
+  <!-- ========== WEBGL BACKGROUND ========== -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- ========== BASMALA + HIJRI DATE ========== -->
+  <div class="top-banner">
+    <div class="basmala">بسم الله الرحمن الرحيم</div>
+    <div class="hijri-banner" id="hijriBanner">
+      <span class="hijri-banner-ar" id="hijriBannerAr"></span>
+      <span class="hijri-banner-en" id="hijriBannerEn"></span>
+    </div>
+  </div>
+
+  <!-- ========== HEADER ========== -->
+  <header class="header">
+    <h1>☪ Islamic Tasbeeh Reminder</h1>
+    <div class="header-actions">
+      <button id="settingsToggleBtn" class="header-icon-btn" title="Settings" aria-label="Open settings">⚙</button>
+      <button id="darkModeToggle" class="dark-mode-btn" title="Toggle Dark Mode" aria-label="Toggle dark mode">🌙</button>
+    </div>
+  </header>
+
+  <!-- ========== TAB NAVIGATION ========== -->
+  <nav class="tab-bar" role="tablist" aria-label="Main navigation">
+    <button class="tab-btn active" data-tab="dhikr" role="tab" aria-selected="true">☪ Dhikr</button>
+    <button class="tab-btn" data-tab="salah" role="tab" aria-selected="false">🕌 Salah</button>
+    <button class="tab-btn" data-tab="azkar" role="tab" aria-selected="false">🌙 Azkar</button>
+  </nav>
+
+  <!-- ========== DHIKR TAB ========== -->
+  <div class="tab-content active" id="tab-dhikr">
+  <section class="section reminder-section">
+    <h2 class="section-title">Dhikr Reminder</h2>
+
+    <!-- Dhikr carousel -->
+    <label>Remind me to say:</label>
+    <div class="dhikr-carousel" id="dhikrCarousel">
+      <button class="carousel-arrow carousel-prev" id="carouselPrev" aria-label="Previous dhikr">&#8249;</button>
+      <div class="carousel-viewport">
+        <div class="carousel-track" id="carouselTrack">
+          <div class="dhikr-card active" data-value="SubhanAllah">
+            <span class="dhikr-arabic">سبحان الله</span>
+            <span class="dhikr-english">SubhanAllah</span>
+            <span class="dhikr-meaning">Glory be to Allah</span>
+          </div>
+          <div class="dhikr-card" data-value="Alhamdulillah">
+            <span class="dhikr-arabic">الحمد لله</span>
+            <span class="dhikr-english">Alhamdulillah</span>
+            <span class="dhikr-meaning">All praise is due to Allah</span>
+          </div>
+          <div class="dhikr-card" data-value="Allahu Akbar">
+            <span class="dhikr-arabic">الله أكبر</span>
+            <span class="dhikr-english">Allahu Akbar</span>
+            <span class="dhikr-meaning">Allah is the Greatest</span>
+          </div>
+          <div class="dhikr-card" data-value="Astaghfirullah">
+            <span class="dhikr-arabic">أستغفر الله</span>
+            <span class="dhikr-english">Astaghfirullah</span>
+            <span class="dhikr-meaning">I seek Allah's forgiveness</span>
+          </div>
+          <div class="dhikr-card" data-value="La ilaha illa Allah">
+            <span class="dhikr-arabic">لا إله إلا الله</span>
+            <span class="dhikr-english">La ilaha illa Allah</span>
+            <span class="dhikr-meaning">There is no god but Allah</span>
+          </div>
+          <div class="dhikr-card" data-value="La hawla wa la quwwata illa billah">
+            <span class="dhikr-arabic">لا حول ولا قوة إلا بالله</span>
+            <span class="dhikr-english">La hawla wa la quwwata illa billah</span>
+            <span class="dhikr-meaning">No power except with Allah</span>
+          </div>
+          <div class="dhikr-card" data-value="SubhanAllah wa bihamdihi">
+            <span class="dhikr-arabic">سبحان الله وبحمده</span>
+            <span class="dhikr-english">SubhanAllah wa bihamdihi</span>
+            <span class="dhikr-meaning">Glory and praise be to Allah</span>
+          </div>
+          <div class="dhikr-card" data-value="Hasbunallahu wa ni'mal wakeel">
+            <span class="dhikr-arabic">حسبنا الله ونعم الوكيل</span>
+            <span class="dhikr-english">Hasbunallahu wa ni'mal wakeel</span>
+            <span class="dhikr-meaning">Allah is sufficient for us</span>
+          </div>
+          <div class="dhikr-card" data-value="Allahumma salli ala Muhammad">
+            <span class="dhikr-arabic">اللهم صل على محمد</span>
+            <span class="dhikr-english">Allahumma salli ala Muhammad</span>
+            <span class="dhikr-meaning">O Allah, bless Muhammad</span>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-arrow carousel-next" id="carouselNext" aria-label="Next dhikr">&#8250;</button>
+    </div>
+    <div class="carousel-dots" id="carouselDots"></div>
+
+    <!-- Timer input -->
+    <label style="margin-top:10px">Remind me every (minutes):</label>
+    <div class="timer-input-row">
+      <input type="number" id="minutesInput" min="1" max="1440" value="30" class="minutes-input">
+      <span class="min-label">min</span>
+    </div>
+
+    <!-- Quick select -->
+    <div class="quick-btns">
+      <button class="quick-btn" data-min="5">5m</button>
+      <button class="quick-btn" data-min="10">10m</button>
+      <button class="quick-btn" data-min="15">15m</button>
+      <button class="quick-btn active" data-min="30">30m</button>
+      <button class="quick-btn" data-min="60">1h</button>
+      <button class="quick-btn" data-min="120">2h</button>
+    </div>
+
+    <!-- Sound toggle -->
+    <div class="toggle-row">
+      <label for="soundToggle">Sound with Notification:</label>
+      <label class="switch">
+        <input type="checkbox" id="soundToggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- Shuffle toggle -->
+    <div class="toggle-row">
+      <label for="shuffleToggle">Shuffle Dhikr:</label>
+      <label class="switch">
+        <input type="checkbox" id="shuffleToggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- Start / Stop -->
+    <div class="btn-row">
+      <button id="startBtn" class="btn btn-primary">Start Reminder</button>
+      <button id="stopBtn" class="btn btn-danger" disabled>Stop</button>
+    </div>
+
+    <!-- Countdown Circle -->
+    <div class="countdown-box" id="countdownBox">
+      <div class="countdown-status" id="countdownStatus">Reminder is OFF</div>
+      <div class="countdown-circle-wrap">
+        <svg class="countdown-svg" viewBox="0 0 120 120">
+          <circle class="countdown-track" cx="60" cy="60" r="52" />
+          <circle class="countdown-progress" id="countdownProgress" cx="60" cy="60" r="52" />
+        </svg>
+        <div class="countdown-timer" id="countdownTimer">--:--</div>
+      </div>
+      <div class="countdown-label" id="countdownLabel"></div>
+    </div>
+
+    <!-- Audio error feedback -->
+    <div class="audio-error-badge" id="audioErrorBadge" style="display:none;" role="alert">Audio playback failed</div>
+
+    <!-- Dhikr Stats -->
+    <div class="stats-card" id="statsCard">
+      <div class="stat-item">
+        <span class="stat-value" id="statStreak">0</span>
+        <span class="stat-label">🔥 Day Streak</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value" id="statToday">0</span>
+        <span class="stat-label">Today</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value" id="statTotal">0</span>
+        <span class="stat-label">Total</span>
+      </div>
+    </div>
+
+    <!-- Test -->
+    <button id="testBtn" class="btn btn-outline">Test Notification Now</button>
+  </section>
+  </div>
+
+  <!-- ========== SALAH TAB ========== -->
+  <div class="tab-content" id="tab-salah">
+  <section class="section salah-section">
+    <h2 class="section-title">Salah Times</h2>
+
+    <!-- Hijri Date -->
+    <div class="hijri-date" id="hijriDate" style="display:none;">
+      <span class="hijri-date-ar" id="hijriDateAr"></span>
+      <span class="hijri-date-en" id="hijriDateEn"></span>
+    </div>
+
+    <!-- Location Bar (compact, shown when configured) -->
+    <div class="salah-location-bar" id="salahLocationBar" style="display:none;">
+      <span class="salah-location-text" id="salahLocationText">Set your location</span>
+      <button class="salah-location-edit" id="salahLocationEdit" title="Change location" aria-label="Edit location">&#9998;</button>
+      <button class="salah-refresh-btn" id="salahRefreshBtn" title="Refresh prayer times" aria-label="Refresh prayer times">&#8635;</button>
+    </div>
+
+    <!-- Location Config Panel -->
+    <div class="salah-config" id="salahConfig">
+      <button id="detectLocationBtn" class="btn btn-outline detect-btn">📍 Detect My Location</button>
+      <div class="detect-status" id="detectStatus" style="display:none;"></div>
+      <div class="config-divider"><span>or enter manually</span></div>
+
+      <label>City:</label>
+      <input type="text" id="salahCityInput" class="salah-input" placeholder="e.g. Alor Setar, Cairo, London (use city name)" autocomplete="off">
+
+      <label>Country:</label>
+      <input type="text" id="salahCountryInput" class="salah-input" placeholder="e.g. Malaysia, Egypt, United Kingdom" autocomplete="off">
+
+      <label>Calculation Method:</label>
+      <select id="salahMethodSelect" class="salah-select">
+        <option value="3">Muslim World League</option>
+        <option value="5">Egyptian General Authority</option>
+        <option value="4">Umm Al-Qura (Makkah)</option>
+        <option value="2">ISNA (North America)</option>
+        <option value="1">University of Karachi</option>
+        <option value="0">Shia Ithna-Ashari (Qum)</option>
+        <option value="7">University of Tehran</option>
+        <option value="8">Gulf Region</option>
+        <option value="16">Dubai</option>
+        <option value="9">Kuwait</option>
+        <option value="10">Qatar</option>
+        <option value="23">Jordan</option>
+        <option value="21">Morocco</option>
+        <option value="19">Algeria</option>
+        <option value="18">Tunisia</option>
+        <option value="20">Indonesia (Kemenag)</option>
+        <option value="17">Malaysia (JAKIM)</option>
+        <option value="11">Singapore (MUIS)</option>
+        <option value="13">Turkey (Diyanet)</option>
+        <option value="12">France (UOIF)</option>
+        <option value="22">Portugal (Lisbon)</option>
+        <option value="14">Russia</option>
+        <option value="15">Moonsighting Committee</option>
+      </select>
+
+      <!-- Notification toggle -->
+      <div class="toggle-row">
+        <label for="salahNotifyToggle">Prayer Notifications:</label>
+        <label class="switch">
+          <input type="checkbox" id="salahNotifyToggle" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Azan sound toggle -->
+      <div class="toggle-row">
+        <label for="azanSoundToggle">Azan Sound:</label>
+        <label class="switch">
+          <input type="checkbox" id="azanSoundToggle" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button id="salahSaveBtn" class="btn btn-primary" style="width:100%;margin-top:8px;">Save & Fetch Times</button>
+    </div>
+
+    <!-- Loading / Error -->
+    <div class="salah-loading" id="salahLoading" style="display:none;">
+      <div class="salah-spinner"></div>
+      <span>Fetching prayer times...</span>
+    </div>
+    <div class="salah-error" id="salahError" style="display:none;"></div>
+    <div class="salah-offline-warning" id="salahOfflineWarning" style="display:none;" role="alert"></div>
+
+    <!-- Next Prayer Countdown -->
+    <div class="salah-next-prayer" id="salahNextPrayer" style="display:none;">
+      <div class="salah-next-label">NEXT PRAYER</div>
+      <div class="salah-next-name" id="salahNextName"></div>
+      <div class="salah-next-countdown" id="salahNextCountdown">--:--:--</div>
+    </div>
+
+    <!-- Ramadan Card (Suhoor / Iftar) -->
+    <div class="ramadan-card" id="ramadanCard" style="display:none;">
+      <div class="ramadan-title">🌙 Ramadan</div>
+      <div class="ramadan-countdown-wrap">
+        <div class="ramadan-label" id="ramadanLabel">Iftar in</div>
+        <div class="ramadan-countdown" id="ramadanCountdown">--:--:--</div>
+      </div>
+      <div class="ramadan-times">
+        <div class="ramadan-time-box">
+          <span class="ramadan-time-label">Suhoor ends</span>
+          <span class="ramadan-time-value" id="ramadanSuhoorTime">--:--</span>
+        </div>
+        <div class="ramadan-time-box">
+          <span class="ramadan-time-label">Iftar</span>
+          <span class="ramadan-time-value" id="ramadanIftarTime">--:--</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Time Adjustment Bar -->
+    <div class="salah-adjust-bar" id="salahAdjustBar" style="display:none;">
+      <span class="salah-adjust-label">⚙ Adjust Times</span>
+      <div class="salah-adjust-actions">
+        <span class="salah-saved-badge" id="salahSavedBadge">Saved!</span>
+        <button class="salah-adjust-reset" id="salahAdjustReset" title="Reset all adjustments" aria-label="Reset time adjustments" style="display:none;">Reset</button>
+        <button class="salah-adjust-toggle" id="salahAdjustToggle" title="Toggle manual time adjustment" aria-label="Toggle time adjustment">±</button>
+      </div>
+    </div>
+
+    <!-- Prayer Times List -->
+    <div class="salah-times-list" id="salahTimesList" style="display:none;"></div>
+
+    <!-- Test Azan -->
+    <button id="testAzanBtn" class="btn btn-outline" aria-label="Test Azan notification sound">Test Azan Notification</button>
+  </section>
+  </div>
+
+  <!-- ========== AZKAR TAB ========== -->
+  <div class="tab-content" id="tab-azkar">
+  <section class="section azkar-section">
+    <h2 class="section-title">Azkar Morning / Night</h2>
+
+    <!-- Morning Azkar -->
+    <div class="azkar-card">
+      <div class="azkar-card-header morning">
+        <span class="azkar-card-icon">☀</span>
+        <div>
+          <div class="azkar-card-title">أذكار الصباح</div>
+          <div class="azkar-card-subtitle">Morning Azkar</div>
+        </div>
+        <label class="switch azkar-card-switch">
+          <input type="checkbox" id="azkarMorningToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="azkar-card-body" id="azkarMorningBody" style="display:none;">
+        <div class="azkar-time-row" id="azkarMorningTimeRow">
+          <label for="azkarMorningTimeInput">Remind at:</label>
+          <input type="time" id="azkarMorningTimeInput" class="salah-input azkar-time-input" value="06:00">
+          <button class="btn btn-primary btn-sm" id="azkarMorningSaveBtn">Save</button>
+        </div>
+        <div class="azkar-status" id="azkarMorningStatus" style="display:none;"></div>
+
+        <div class="azkar-sound-section">
+          <div class="azkar-sound-label">Custom Sound</div>
+          <div class="custom-sound-row">
+            <span class="custom-sound-label" id="customAzkarMorningSoundName">Default (notification only)</span>
+            <button class="btn btn-outline btn-sm" id="customAzkarMorningSoundBtn">Choose File</button>
+            <input type="file" id="customAzkarMorningSoundFile" accept="audio/*" style="display:none;">
+          </div>
+          <div class="custom-sound-hint">Upload morning azkar audio (max 5MB)</div>
+          <div class="custom-sound-actions" id="customAzkarMorningSoundActions" style="display:none;">
+            <button class="btn btn-outline btn-sm btn-danger-sm" id="customAzkarMorningSoundRemove" title="Remove custom sound">Remove</button>
+          </div>
+        </div>
+        <div class="playback-speed-section">
+          <div class="azkar-sound-label">Playback Speed</div>
+          <div class="speed-btn-row">
+            <button class="speed-btn" data-speed="0.75" data-target="azkarMorning">0.75x</button>
+            <button class="speed-btn active" data-speed="1" data-target="azkarMorning">1x</button>
+            <button class="speed-btn" data-speed="1.25" data-target="azkarMorning">1.25x</button>
+            <button class="speed-btn" data-speed="1.5" data-target="azkarMorning">1.5x</button>
+            <button class="speed-btn" data-speed="2" data-target="azkarMorning">2x</button>
+          </div>
+        </div>
+        <button class="btn btn-outline" id="testAzkarMorningBtn" style="width:100%;margin-top:8px;">Test Morning Azkar</button>
+      </div>
+    </div>
+
+    <!-- Night Azkar -->
+    <div class="azkar-card">
+      <div class="azkar-card-header night">
+        <span class="azkar-card-icon">🌙</span>
+        <div>
+          <div class="azkar-card-title">أذكار المساء</div>
+          <div class="azkar-card-subtitle">Night Azkar</div>
+        </div>
+        <label class="switch azkar-card-switch">
+          <input type="checkbox" id="azkarNightToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="azkar-card-body" id="azkarNightBody" style="display:none;">
+        <div class="azkar-time-row" id="azkarNightTimeRow">
+          <label for="azkarNightTimeInput">Remind at:</label>
+          <input type="time" id="azkarNightTimeInput" class="salah-input azkar-time-input" value="18:00">
+          <button class="btn btn-primary btn-sm" id="azkarNightSaveBtn">Save</button>
+        </div>
+        <div class="azkar-status" id="azkarNightStatus" style="display:none;"></div>
+
+        <div class="azkar-sound-section">
+          <div class="azkar-sound-label">Custom Sound</div>
+          <div class="custom-sound-row">
+            <span class="custom-sound-label" id="customAzkarNightSoundName">Default (notification only)</span>
+            <button class="btn btn-outline btn-sm" id="customAzkarNightSoundBtn">Choose File</button>
+            <input type="file" id="customAzkarNightSoundFile" accept="audio/*" style="display:none;">
+          </div>
+          <div class="custom-sound-hint">Upload night azkar audio (max 5MB)</div>
+          <div class="custom-sound-actions" id="customAzkarNightSoundActions" style="display:none;">
+            <button class="btn btn-outline btn-sm btn-danger-sm" id="customAzkarNightSoundRemove" title="Remove custom sound">Remove</button>
+          </div>
+        </div>
+        <div class="playback-speed-section">
+          <div class="azkar-sound-label">Playback Speed</div>
+          <div class="speed-btn-row">
+            <button class="speed-btn" data-speed="0.75" data-target="azkarNight">0.75x</button>
+            <button class="speed-btn active" data-speed="1" data-target="azkarNight">1x</button>
+            <button class="speed-btn" data-speed="1.25" data-target="azkarNight">1.25x</button>
+            <button class="speed-btn" data-speed="1.5" data-target="azkarNight">1.5x</button>
+            <button class="speed-btn" data-speed="2" data-target="azkarNight">2x</button>
+          </div>
+        </div>
+        <button class="btn btn-outline" id="testAzkarNightBtn" style="width:100%;margin-top:8px;">Test Night Azkar</button>
+      </div>
+    </div>
+
+  </section>
+  </div>
+
+  <!-- ========== AUDIO PLAYER BAR ========== -->
+  <div class="audio-player-bar" id="audioPlayerBar" style="display:none;">
+    <div class="player-progress-wrap" id="playerProgressWrap">
+      <div class="player-progress-fill" id="playerProgressFill"></div>
+    </div>
+    <div class="player-controls">
+      <button class="player-btn" id="playerRewind" aria-label="Rewind 10s" title="Rewind 10s">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/><text x="12" y="16" text-anchor="middle" font-size="7" fill="currentColor" stroke="none" font-weight="bold">10</text></svg>
+      </button>
+      <button class="player-btn player-btn-main" id="playerPauseResume" aria-label="Pause" title="Pause">
+        <svg class="icon-pause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        <svg class="icon-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><polygon points="5,3 19,12 5,21"/></svg>
+      </button>
+      <button class="player-btn" id="playerForward" aria-label="Forward 10s" title="Forward 10s">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/><text x="12" y="16" text-anchor="middle" font-size="7" fill="currentColor" stroke="none" font-weight="bold">10</text></svg>
+      </button>
+      <button class="player-btn player-btn-stop" id="playerStop" aria-label="Stop" title="Stop">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+      </button>
+    </div>
+    <div class="player-time">
+      <span id="playerTimeCurrent">0:00</span>
+      <span class="player-time-sep">/</span>
+      <span id="playerTimeDuration">0:00</span>
+    </div>
+    <div class="player-volume-row">
+      <span class="volume-icon" aria-hidden="true">🔈</span>
+      <input type="range" id="playerVolume" class="volume-range" min="0" max="100" step="1" value="100" aria-label="Volume">
+      <span class="volume-icon" aria-hidden="true">🔊</span>
+      <span class="volume-value" id="playerVolumeValue">100%</span>
+    </div>
+  </div>
+
+  <!-- ========== SETTINGS OVERLAY ========== -->
+  <div class="settings-overlay" id="settingsOverlay">
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-panel-header">
+        <h2 class="settings-panel-title">Settings</h2>
+        <button class="settings-close-btn" id="settingsCloseBtn" aria-label="Close settings">&times;</button>
+      </div>
+      <div class="settings-panel-body">
+
+        <!-- Appearance -->
+        <div class="settings-group">
+          <div class="settings-group-title">Appearance</div>
+          <div class="toggle-row">
+            <label for="settingsAutoTheme">Auto (Fajr/Maghrib)</label>
+            <label class="switch">
+              <input type="checkbox" id="settingsAutoTheme" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="settings-hint" id="autoThemeHint">Theme switches automatically at Fajr and Maghrib. Turn off to keep your current theme.</div>
+        </div>
+
+        <!-- Sound Volume (per type) -->
+        <div class="settings-group">
+          <div class="settings-group-title">Sound Volume</div>
+          <div class="settings-hint">Set a separate volume for each notification sound.</div>
+
+          <div class="volume-row">
+            <span class="volume-label">Dhikr</span>
+            <input type="range" class="volume-range" data-voltype="dhikr" min="0" max="100" step="1" value="100" aria-label="Dhikr volume">
+            <span class="volume-value" data-volval="dhikr">100%</span>
+          </div>
+          <div class="volume-row">
+            <span class="volume-label">Azan</span>
+            <input type="range" class="volume-range" data-voltype="azan" min="0" max="100" step="1" value="100" aria-label="Azan volume">
+            <span class="volume-value" data-volval="azan">100%</span>
+          </div>
+          <div class="volume-row">
+            <span class="volume-label">Surah Al-Mulk</span>
+            <input type="range" class="volume-range" data-voltype="mulk" min="0" max="100" step="1" value="100" aria-label="Surah Al-Mulk volume">
+            <span class="volume-value" data-volval="mulk">100%</span>
+          </div>
+          <div class="volume-row">
+            <span class="volume-label">Azkar</span>
+            <input type="range" class="volume-range" data-voltype="azkar" min="0" max="100" step="1" value="100" aria-label="Azkar volume">
+            <span class="volume-value" data-volval="azkar">100%</span>
+          </div>
+        </div>
+
+        <!-- Dhikr -->
+        <div class="settings-group">
+          <div class="settings-group-title">Dhikr Reminder</div>
+          <div class="toggle-row">
+            <label for="settingsSound">Sound with Notification</label>
+            <label class="switch">
+              <input type="checkbox" id="settingsSound" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <label for="settingsShuffle">Shuffle Dhikr</label>
+            <label class="switch">
+              <input type="checkbox" id="settingsShuffle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Per-Dhikr Notification Sounds -->
+        <div class="settings-group">
+          <div class="settings-group-title">Dhikr Notification Sounds</div>
+          <div class="settings-hint">Choose custom audio for each dhikr (max 5MB each)</div>
+          <div id="perDhikrSoundList" class="per-dhikr-sound-list"></div>
+        </div>
+
+        <!-- Salah -->
+        <div class="settings-group">
+          <div class="settings-group-title">Salah / Prayer</div>
+          <div class="toggle-row">
+            <label for="settingsSalahNotify">Prayer Notifications</label>
+            <label class="switch">
+              <input type="checkbox" id="settingsSalahNotify" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <label for="settingsAzan">Azan Sound</label>
+            <label class="switch">
+              <input type="checkbox" id="settingsAzan" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <label for="settingsPrayerBadge">Next prayer on icon</label>
+            <label class="switch">
+              <input type="checkbox" id="settingsPrayerBadge" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <label for="settingsRamadanMode">Ramadan mode (Suhoor / Iftar)</label>
+            <label class="switch">
+              <input type="checkbox" id="settingsRamadanMode">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <!-- Salah Notification Sound -->
+          <div class="custom-sound-sub-title">Custom Azan / Salah Sound</div>
+          <div class="custom-sound-row">
+            <span class="custom-sound-label" id="customSalahSoundName">Default (Azan)</span>
+            <button class="btn btn-outline btn-sm" id="customSalahSoundBtn">Choose File</button>
+            <input type="file" id="customSalahSoundFile" accept="audio/*" style="display:none;">
+          </div>
+          <div class="custom-sound-hint">Custom .mp3 or .wav for prayer notifications (max 5MB)</div>
+          <div class="custom-sound-actions" id="customSalahSoundActions" style="display:none;">
+            <button class="btn btn-outline btn-sm" id="customSalahSoundPreview" title="Preview sound">Preview</button>
+            <button class="btn btn-outline btn-sm btn-danger-sm" id="customSalahSoundRemove" title="Remove custom sound">Remove</button>
+          </div>
+        </div>
+
+        <!-- Surah Al-Mulk Reminder -->
+        <div class="settings-group">
+          <div class="settings-group-title">Surah Al-Mulk Reminder</div>
+          <div class="toggle-row">
+            <label for="mulkReminderToggle">Daily Reminder</label>
+            <label class="switch">
+              <input type="checkbox" id="mulkReminderToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="mulk-time-row" id="mulkTimeRow" style="display:none;">
+            <label for="mulkTimeInput">Remind me at:</label>
+            <input type="time" id="mulkTimeInput" class="salah-input mulk-time-input" value="21:00">
+            <button class="btn btn-outline btn-sm" id="mulkSaveBtn">Save</button>
+          </div>
+          <div class="mulk-status" id="mulkStatus" style="display:none;"></div>
+          <div class="custom-sound-sub-title">Mulk Reminder Sound</div>
+          <div class="custom-sound-row">
+            <span class="custom-sound-label" id="customMulkSoundName">Default (Surah Al-Mulk)</span>
+            <button class="btn btn-outline btn-sm" id="customMulkSoundBtn">Choose File</button>
+            <input type="file" id="customMulkSoundFile" accept="audio/*" style="display:none;">
+          </div>
+          <div class="custom-sound-hint">Add your own Surah Al-Mulk recitation (max 5MB)</div>
+          <div class="custom-sound-actions" id="customMulkSoundActions" style="display:none;">
+            <button class="btn btn-outline btn-sm" id="customMulkSoundPreview" title="Preview sound">Preview</button>
+            <button class="btn btn-outline btn-sm btn-danger-sm" id="customMulkSoundRemove" title="Remove custom sound">Remove</button>
+          </div>
+          <div class="playback-speed-section" style="margin-top:8px;">
+            <div class="custom-sound-sub-title">Playback Speed</div>
+            <div class="speed-btn-row">
+              <button class="speed-btn" data-speed="0.75" data-target="mulk">0.75x</button>
+              <button class="speed-btn active" data-speed="1" data-target="mulk">1x</button>
+              <button class="speed-btn" data-speed="1.25" data-target="mulk">1.25x</button>
+              <button class="speed-btn" data-speed="1.5" data-target="mulk">1.5x</button>
+              <button class="speed-btn" data-speed="2" data-target="mulk">2x</button>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" id="testMulkBtn" style="margin-top:8px;width:100%;">Test Mulk Notification</button>
+        </div>
+
+        <!-- Jumu'ah (Friday) Reminder -->
+        <div class="settings-group">
+          <div class="settings-group-title">Jumu'ah / Surah Al-Kahf</div>
+          <div class="settings-hint">A weekly Friday reminder to read Surah Al-Kahf.</div>
+          <div class="toggle-row">
+            <label for="jummahReminderToggle">Friday Reminder</label>
+            <label class="switch">
+              <input type="checkbox" id="jummahReminderToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="mulk-time-row" id="jummahTimeRow" style="display:none;">
+            <label for="jummahTimeInput">Remind me at:</label>
+            <input type="time" id="jummahTimeInput" class="salah-input mulk-time-input" value="10:00">
+            <button class="btn btn-outline btn-sm" id="jummahSaveBtn">Save</button>
+          </div>
+          <div class="mulk-status" id="jummahStatus" style="display:none;"></div>
+          <button class="btn btn-outline btn-sm" id="testJummahBtn" style="margin-top:8px;width:100%;">Test Jumu'ah Reminder</button>
+        </div>
+
+        <!-- Custom Dhikr -->
+        <div class="settings-group">
+          <div class="settings-group-title">Custom Dhikr</div>
+          <div class="settings-hint">Add your own dhikr — it joins the reminder rotation.</div>
+          <input type="text" id="customDhikrArabic" class="salah-input" placeholder="Arabic text (e.g. سبحان الله العظيم)" autocomplete="off" dir="rtl">
+          <input type="text" id="customDhikrName" class="salah-input" placeholder="Name / transliteration (e.g. SubhanAllah al-Adheem)" autocomplete="off">
+          <input type="text" id="customDhikrMeaning" class="salah-input" placeholder="Meaning (optional)" autocomplete="off">
+          <button class="btn btn-primary btn-sm" id="customDhikrAddBtn" style="width:100%;margin-top:6px;">＋ Add Dhikr</button>
+          <div class="custom-dhikr-msg" id="customDhikrMsg" style="display:none;"></div>
+          <div id="customDhikrList" class="custom-dhikr-list"></div>
+        </div>
+
+        <!-- Data -->
+        <div class="settings-group">
+          <div class="settings-group-title">Data</div>
+          <button id="resetAllBtn" class="btn btn-outline btn-danger-outline">Reset All Settings</button>
+          <div class="settings-reset-msg" id="settingsResetMsg" style="display:none;">All settings have been reset.</div>
+        </div>
+
+        <!-- About -->
+        <div class="settings-group settings-about">
+          <div class="settings-group-title">About</div>
+          <div class="settings-about-row">
+            <span class="settings-about-label">Version</span>
+            <span class="settings-about-value" id="settingsVersion">1.4.0</span>
+          </div>
+          <div class="settings-about-row">
+            <span class="settings-about-label">Extension</span>
+            <span class="settings-about-value">Islamic Tasbeeh Reminder</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="compat.js"></script>
+  <script src="webgl-bg.js"></script>
+  <script src="dhikr-audio.js"></script>
+  <script src="popup.js"></script>
+  <script src="salah.js"></script>
+</body>
+</html>
